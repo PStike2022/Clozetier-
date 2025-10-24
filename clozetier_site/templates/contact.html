@@ -1,0 +1,131 @@
+<!-- templates/about.html -->
+{% extends "base.html" %}
+
+{% block title %}
+    About
+{% endblock %}
+
+{% block content %}
+    <style>
+        /* Define color variables */
+        :root {
+            --text: #203239;
+            --alt_text: #eeedde;
+            --background: #eeedde;
+            --primary: #141e27;
+            --secondary: #203239;
+            --accent: #e0ddaa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 120vh;
+            background-color: var(--background);
+            color: var(--text);
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .contact-group {
+            margin-bottom: 20px; /* Adds spacing between groups */
+            background-color: var(--accent);
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .contact-group p {
+            margin: 5px 0;
+        }
+
+        .contact-group strong {
+            color: var(--primary);
+            font-size: 18px;
+        }
+    </style>
+
+    <h1>Contact Us</h1>
+
+    <div class="contact-group">
+        <p><strong>AI Issues:</strong></p>
+        <p>Contact: Aiden Coffey</p>
+        <p>Email: acoffey@mocs.flsouthern.edu</p>
+        <p>GitHub: https://github.com/AidenCoffey</p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Clozet Issues:</strong></p>
+        <p>Contact: Brendan Whitmire</p>
+        <p>Email: bwhitmire@mocs.flsouthern.edu</p>
+        <p>GitHub: https://github.com/whitmireb</p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Account Issues:</strong></p>
+        <p>Contact: Mason Pond</p>
+        <p>Email: mpond2@mocs.flsouthern.edu</p>
+        <p>GitHub: https://github.com/MasonPound</p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Website Issues:</strong></p>
+        <p>Contact: Preston Stike</p>
+        <p>Email: pstike@mocs.flsouthern.edu</p>
+        <p>GitHub: https://github.com/PStike2022</p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Legal Issues:</strong></p>
+        <p>Contact: Christian Roberson</p>
+        <p>Phone: 863-680-5058</p>
+        <p>Email: croberson@flsouthern.edu</p>
+        <p>GitHub: https://github.com/theroberson</p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Druid of The Southern Swamp (Druid):</strong></p> 
+        <p>Contact: Marjorie Taylor Greene</p> 
+        <p>Phone: (202) 225-5211</p> 
+        <p>Email: BleachedDruid@meangirls.org</p> 
+        <p>Website: <a href="https://greene.house.gov">https://greene.house.gov</a></p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Wicked Witch of The Concrete Jungle (Sorcerer):</strong></p>
+        <p>Contact: Alexandria Ocasio-Cortez</p> 
+        <p>Phone: (202) 225-3965</p> 
+        <p>Email: RootedBasics@AOC.net</p> 
+        <p>Website: <a href="https://ocasio-cortez.house.gov">https://ocasio-cortez.house.gov</a></p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Brilliant Shield (Tank):</strong></p> 
+        <p>Contact: Matt Gaetz</p> 
+        <p>Phone: (202) 225-4136</p> 
+        <p>Email: VeneersMcGee@HotStuff.org</p> 
+        <p>Website: <a href="https://gaetz.house.gov">https://gaetz.house.gov</a></p>
+    </div>
+
+    <div class="contact-group">
+        <p><strong>Ambitious Lord of The Bones (Necromancer):</strong></p> 
+        <p>Contact: George Santos</p> 
+        <p>Phone: (202) 225-3335</p> 
+        <p>Email: GraveYardCentral@bones.org</p> 
+        <p>Website: <a href="https://santos.house.gov">https://santos.house.gov</a></p>
+    </div>
+{% endblock %}

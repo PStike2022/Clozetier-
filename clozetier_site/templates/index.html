@@ -1,27 +1,173 @@
-<!DOCTYPE html>
-<html>
+{% extends 'base.html' %}
+{% block title %}Clozetier{% endblock %}
 
-<head>
-    <title>Image Upload</title>
-</head>
+{% block content %}
 
-<body>
-    <h1>Upload an Image</h1>
+<style>
+    .custom-dropdown {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        margin: 10px auto;
+        padding: 10px 15px;
+        font-size: 1rem;
+        font-weight: bold;
+        color: var(--text);
+        background-color: var(--accent);
+        border: none;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
 
-    <form method="POST" enctype="multipart/form-data" action="{% url 'index' %}">
-        {% csrf_token %}
-        <input type="file" name="image" accept="image/*" required>
-        <button type="submit">Upload Image</button>
-    </form>
+    /* Hover effect */
+    .custom-dropdown:hover {
+        background-color: var(--secondary);
+        color: var(--alt_text);
+        transform: translateY(-2px);
+    }
 
-    {% if result %}
-    <h2>Result: {{ result }}</h2>
+    /* Active state */
+    .custom-dropdown:active {
+        background-color: var(--secondary);
+        transform: translateY(0);
+    }
+
+    /* Style the dropdown arrow */
+    .custom-dropdown option {
+        background-color: var(--accent);
+        color: var(--text);
+        padding: 10px;
+        border: none;
+    }
+
+    .form-row {
+    display: flex;
+    flex-direction: column; /* Stack label and dropdown vertically */
+    align-items: center; /* Center-align the items */
+    margin-bottom: 20px; /* Add spacing between rows */
+}
+
+.form-label {
+    font-size: 1rem;
+    color: var(--text);
+    margin-bottom: 10px; /* Add space between label and dropdown */
+    white-space: nowrap;
+    width: 100%; /* Allow label to take full width */
+    text-align: center; /* Center-align the label text */
+}
+
+.styled-select.custom-dropdown {
+    font-size: 1rem;
+    padding: 5px;
+    max-width: 250px;
+    width: 100%; /* Make the dropdown take up the full width of its container */
+}
+
+
+
+</style>
+
+    <div class="container">
+    <!-- Closet Box -->
+    <div class="closet-box">
+        <h1 style="text-align: center;">Add an item</h1>
+        <form method="POST" enctype="multipart/form-data" action="{% url 'index' %}">
+            {% csrf_token %}
+            <div style="display: flex;">
+                <div style="flex: 1; padding-top: 20px; padding-right: 10px; padding-bottom: 20px;">
+                    <button id="file-upload-button" type="button" class="custom-button" style="float: right;">
+                        <div class="shadow"></div>
+                        <div class="edge"></div>
+                        <div class="front">
+                            <span>Choose File</span>
+                        </div>
+                    </button>
+                </div>
+                <input id="file-upload" type="file" name="image" style="display: none;" required onchange="validateFile()" />
+                <div id="error-message" style="display: none; color: #203239; background-color: #e0ddaa; padding: 10px; border-radius: 5px; position: fixed; top: 20px; right: 20px; z-index: 1000; opacity: 1; transition: opacity 1s;">
+                    File name cannot contain spaces. Please select another file or rename it.
+                </div>
+                <div style="flex: 1; padding-top: 20px; padding-bottom: 20px; padding-left: 10px;">
+                    <button id="upload-button" type="submit" class="custom-button">
+                        <div class="shadow"></div>
+                        <div class="edge"></div>
+                        <div class="front">
+                            <span>Upload Image</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </form>
+    
+        {% if uploaded_image_url %}
+        <img src="{{ uploaded_image_url }}" alt="Uploaded Image"
+            style="display: block; width: auto; height: 200px; margin-left: auto; margin-right: auto; padding-bottom: 20px;">
+    
+        <form method="POST" action="{% url 'save_item' %}">
+            {% csrf_token %}
+            <input type="hidden" name="image" value="{{ uploaded_image_url|cut:"media/" }}">
+    
+            <div class="form-row">
+                <span class="form-label">Predicted Clothing Type:</span>
+                <select class="styled-select custom-dropdown" id="predicted-type" name="predicted_type">
+                    {% for label in clothing_labels %}
+                    <option value="{{ label }}" {% if predicted_type == label %} selected {% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+    
+            <div class="form-row">
+                <span class="form-label">Predicted Color:</span>
+                <select class="styled-select custom-dropdown" id="predicted-color" name="predicted_color">
+                    {% for label in color_labels %}
+                    <option value="{{ label }}" {% if predicted_color == label %} selected {% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+    
+            <div style="padding: 20px; text-align: center;">
+                <button id="save-button" type="submit" class="custom-button">
+                    <div class="shadow"></div>
+                    <div class="edge"></div>
+                    <div class="front">
+                        <span>Save Image</span>
+                    </div>
+                </button>
+            </div>
+        </form>
     {% endif %}
 
-    {% if uploaded_image_url %}
-    <img src="{{ uploaded_image_url }}" alt="Uploaded Image" style="width: auto; height: 300px;">
-    {% endif %}
-
-</body>
-
-</html>
+    </div>
+    <script>
+        function validateFile() {
+            const fileInput = document.getElementById('file-upload');
+            const errorMessage = document.getElementById('error-message');
+            const file = fileInput.files[0];
+            
+            // Check if file name contains spaces
+            if (file && /\s/.test(file.name)) {
+                // Show the error message and reset its opacity
+                errorMessage.style.display = "block";
+                errorMessage.style.opacity = "1";
+                
+                // Clear the file input to prevent submission
+                fileInput.value = "";
+                
+                // Start fade-out effect after 4 seconds, then hide after 5 seconds
+                setTimeout(() => {
+                    errorMessage.style.opacity = "0"; // Start fading out
+                }, 4000);
+                
+                setTimeout(() => {
+                    errorMessage.style.display = "none"; // Hide after fade-out
+                }, 5000);
+            } else {
+                // Hide the error message if file name is valid
+                errorMessage.style.display = "none";
+            }
+        }
+        </script>
+{% endblock %}

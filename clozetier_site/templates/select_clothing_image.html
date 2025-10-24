@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Select Clothing Item{% endblock %}
+
+{% block content %}
+<style>
+/* General dropdown styles to match the button */
+#category-dropdown {
+    display: inline-block;
+    background-color: var(--accent); /* Use the same accent color */
+    color: var(--text); /* Same text color */
+    text-decoration: none;
+    font-weight: bold;
+    padding: 10px 15px; /* Match button padding */
+    border-radius: 5px; /* Match button border-radius */
+    margin: 10px 0; /* Same spacing as the button */
+    text-align: center;
+    border: none; /* Remove border */
+    cursor: pointer;
+    font-size: 1rem; /* Ensure text size matches */
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth transition */
+    appearance: none; /* Remove default dropdown styling */
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+}
+
+/* Optional: Add a down arrow to mimic a dropdown button */
+#category-dropdown::after {
+    content: " ▼"; /* Unicode for down arrow */
+    color: var(--text); /* Match text color */
+    position: absolute;
+    right: 15px; /* Adjust positioning */
+    pointer-events: none; /* Make sure the arrow isn't clickable */
+}
+
+/* Hover effect to match the button */
+#category-dropdown:hover {
+    background-color: var(--secondary); /* Hover background color */
+    color: var(--alt_text); /* Hover text color */
+    transform: translateY(-2px); /* Slight lift */
+}
+
+/* Active state to match the button */
+#category-dropdown:active {
+    background-color: var(--secondary);
+    transform: translateY(0); /* Reset the lift */
+}
+
+/* Styles for dropdown options (optional, these are browser-controlled by default) */
+#category-dropdown option {
+    background: white; /* Default background for options */
+    color: black; /* Text color for options */
+    font-size: 1rem;
+    padding: 10px; /* Optional spacing */
+}
+/* Styles for the dropdown to match the button */
+#clothing-article-dropdown {
+    display: inline-block;
+    background-color: var(--accent); /* Use the same accent color as the button */
+    color: var(--text); /* Text color */
+    text-decoration: none;
+    font-weight: bold;
+    padding: 10px 15px; /* Match button padding */
+    border-radius: 5px; /* Same rounded corners as button */
+    margin: 10px 0; /* Add spacing around */
+    text-align: center;
+    border: none; /* Remove border */
+    cursor: pointer;
+    font-size: 1rem; /* Ensure consistent text size */
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth transition */
+    appearance: none; /* Remove default dropdown styling */
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+}
+
+/* Optional: Add a down arrow icon */
+#clothing-article-dropdown::after {
+    content: " ▼"; /* Down arrow symbol */
+    color: var(--text); /* Match the text color */
+    position: absolute;
+    right: 15px; /* Adjust position for alignment */
+    pointer-events: none; /* Ensure it is not clickable */
+}
+
+/* Hover effect */
+#clothing-article-dropdown:hover {
+    background-color: var(--secondary); /* Change background color on hover */
+    color: var(--alt_text); /* Change text color on hover */
+    transform: translateY(-2px); /* Slight lift effect */
+}
+
+/* Active state effect */
+#clothing-article-dropdown:active {
+    background-color: var(--secondary); /* Keep hover background */
+    transform: translateY(0); /* Reset lift */
+}
+
+/* Dropdown options (optional customization, browser defaults are usually sufficient) */
+#clothing-article-dropdown option {
+    background: white; /* Option background */
+    color: black; /* Option text color */
+    font-size: 1rem; /* Option text size */
+    padding: 10px; /* Optional spacing */
+}
+
+    </style> 
+   
+    <div class="content">
+        <h1>Select Clothing Item</h1>
+
+        {% if is_empty %}
+            <p style="text-align: center; font-size: 20px; color: var(--accent);">You need to step your drip game up!</p>
+        {% else %}
+            <!-- Clothing Category Dropdown -->
+            <label for="clothing-category">Select Clothing Category:</label>
+            <select id="category-dropdown" onchange="updateCategorySelection()">
+                <option value="All">--All Categories--</option>
+                {% for label in clothing_labels %}
+                    <option value="{{ label }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <!-- Image Display Section -->
+            <div id="image-display-container" style="text-align: center;">
+                <img id="displayed-image" src="" alt="Selected Clothing" style="width: 200px; height: 200px;" />
+                
+                <!-- Image Counter -->
+                <div id="image-counter" style="font-size: 18px; color: #203239; margin-top: 10px; padding-bottom: 12px;"></div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="custom-button" onclick="prevImage()">
+                    <div class="shadow"></div>
+                    <div class="edge"></div>
+                    <div class="front">
+                        <span>Previous</span>
+                    </div>
+                </button>
+                <button class="custom-button" onclick="nextImage()">
+                    <div class="shadow"></div>
+                    <div class="edge"></div>
+                    <div class="front">
+                        <span>Next</span>
+                    </div>
+                </button>
+            </div>
+        
+            <!-- Image Info and Submit Button -->
+            <div id ="submit-stuff" style="text-align: center; margin-top: 20px; color: #203239">
+                <p id="image-info" style="font-size: 16px;"></p>
+                <label for="clothing-article">What clothing article are you looking for?</label>
+                <select id="clothing-article-dropdown">
+                    <option value="No-Selection">--All Categories--</option>
+                    {% for label in clothing_labels %}
+                    <option value="{{ label }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="text-align: center; padding-top: 12px;">
+                <button id="submit-button" class="custom-button" onclick="submitSelection()">
+                    <div class="shadow"></div>
+                    <div class="edge"></div>
+                    <div class="front">
+                        <span>Submit</span>
+                    </div>
+                </button>
+
+            </div>
+        {% endif %}
+    </div>
+
+
+    <script>
+        const clothingItems = [
+            {% for item in clothing_items %}
+                {
+                    id: {{ item.id }},
+                    url: "{{ item.image.url }}",  // Directly use the media URL here
+                    type: "{{ item.cloth_type|escapejs }}",  // Use escapejs to properly escape any characters
+                    color: "{{ item.cloth_color|escapejs }}" // Same for cloth_color
+                }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        let currentIndex = {{item_id}};
+        let filteredItems = clothingItems; // To hold items based on selected category
+
+        // Function to display the current image and update counter
+        function displayImage(index) {
+            const image = document.getElementById('displayed-image');
+            const info = document.getElementById('image-info');
+            const counter = document.getElementById('image-counter');
+            const submit_stuff = document.getElementById('submit-stuff');
+            
+            if (filteredItems[index] == undefined){
+                image.src = "/media/cat_oopsie.png"
+                info.textContent = `Color: cat, Type: meow meow`;
+                submit_stuff.style.display = 'none';
+            } else{
+                image.src = filteredItems[index].url;
+                info.textContent = `Color: ${filteredItems[index].color}, Type: ${filteredItems[index].type}`;
+                submit_stuff.style.display = 'block';
+            }
+            
+            // Update the counter (index starts from 1)
+            counter.textContent = `${index + 1} / ${filteredItems.length}`;
+        }
+
+        // Navigate to the next image
+        function nextImage() {
+            currentIndex = (currentIndex + 1) % filteredItems.length;
+            displayImage(currentIndex);
+        }
+
+        // Navigate to the previous image
+        function prevImage() {
+            currentIndex = (currentIndex - 1 + filteredItems.length) % filteredItems.length;
+            displayImage(currentIndex);
+        }
+
+        // Handle submission of the selected image and the article they are looking for
+        function submitSelection() {
+            const selectedItem = filteredItems[currentIndex];
+            const clothingArticle = document.getElementById("clothing-article-dropdown").value;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            const formData = new FormData();
+            formData.append('selected_item_id', selectedItem.id);
+            formData.append('selected_item_color', selectedItem.color);
+            formData.append('selected_item_type', selectedItem.type);
+            formData.append('clothing_article', clothingArticle);
+
+            fetch("/clozetier/get_clothing_recommendations/", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-CSRFToken": csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert("No matching items found.");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error.message || error);
+                alert("An error occurred while processing your request.");
+            });
+        }
+        // Update the filtered items based on the selected category
+        function filterItemsByCategory(category) {
+            if (category === "All") {
+                filteredItems = clothingItems;
+            } else {
+                filteredItems = clothingItems.filter(item => item.type.toLowerCase() === category.toLowerCase());
+            }
+            currentIndex = 0; // Reset to the first image
+            displayImage(currentIndex); // Display the first image of the new filtered set
+        }
+
+        // Dropdown event handler
+        function updateCategorySelection() {
+            const category = document.getElementById("category-dropdown").value;
+            filterItemsByCategory(category);
+        }
+
+        // Display the first image initially
+        window.onload = function() {
+            displayImage(currentIndex);
+        };
+    </script>
+{% endblock %}
